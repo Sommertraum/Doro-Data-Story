@@ -6,6 +6,8 @@ import numpy as np
 from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 from io import BytesIO
+import requests
+import os
 
 # Page configuration
 st.set_page_config(
@@ -391,51 +393,91 @@ with st.container():
     
     st.markdown("<br><br>", unsafe_allow_html=True)
     
-    # Enhanced WordCloud Function with improved resolution
+    # Enhanced WordCloud Function with automatic font download and improved resolution
     def generate_wordcloud():
-        keywords = [
-            "躺平", "发癫", "抽象", "你好老己", "吗喽", "牛马", "Doro", 
-            "放过自己", "我不卷了", "随便吧", "毁灭吧", "缝缝补补", 
-            "无力感", "生活万岁", "摆烂", "老己", "粉色小狗", "和解"
-        ]
-        
-        # Create frequency dictionary
-        word_freq = {}
-        for word in keywords:
-            word_freq[word] = np.random.randint(3, 10)
-        
-        # Custom Doro color function with low-saturation, high-brightness palette
-        def doro_color_func(word, font_size, position, orientation, random_state=None, **kwargs):
-            colors = ["#FFB6C1", "#F8C8DC", "#FADADD", "#D8BFD8", "#FFC0CB"]
-            return np.random.choice(colors)
-        
-        # Generate word cloud with transparent background and higher resolution
-        wc = WordCloud(
-            width=2000,
-            height=1000,
-            scale=2,
-            background_color=None,
-            mode="RGBA",
-            font_path='C:/Windows/Fonts/msyh.ttc',  # Microsoft YaHei font
-            color_func=doro_color_func,
-            relative_scaling=0.5,
-            min_font_size=15
-        ).generate_from_frequencies(word_freq)
-        
-        # Convert to image
-        fig, ax = plt.subplots(figsize=(12, 6))
-        ax.imshow(wc, interpolation='bilinear')
-        ax.axis('off')
-        fig.patch.set_facecolor('#F5F5F5')
-        plt.tight_layout(pad=0)
-        
-        # Save to BytesIO
-        buf = BytesIO()
-        plt.savefig(buf, format='png', bbox_inches='tight', facecolor='#F5F5F5', dpi=150)
-        buf.seek(0)
-        plt.close()
-        
-        return buf
+        try:
+            # Font download configuration
+            FONT_URL = "https://github.com/googlefonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
+            FONT_PATH = "local_font.ttf"
+            
+            # Download font if it doesn't exist
+            if not os.path.exists(FONT_PATH):
+                try:
+                    st.info("🔄 Downloading Chinese font for word cloud... (first time only)")
+                    response = requests.get(FONT_URL, timeout=30)
+                    response.raise_for_status()
+                    
+                    with open(FONT_PATH, 'wb') as f:
+                        f.write(response.content)
+                    st.success("✅ Font downloaded successfully!")
+                except Exception as e:
+                    st.warning(f"⚠️ Font download failed: {str(e)}. Using system default font.")
+                    FONT_PATH = None
+            
+            keywords = [
+                "躺平", "发癫", "抽象", "你好老己", "吗喽", "牛马", "Doro", 
+                "放过自己", "我不卷了", "随便吧", "毁灭吧", "缝缝补补", 
+                "无力感", "生活万岁", "摆烂", "老己", "粉色小狗", "和解"
+            ]
+            
+            # Create frequency dictionary
+            word_freq = {}
+            for word in keywords:
+                word_freq[word] = np.random.randint(3, 10)
+            
+            # Custom Doro color function with low-saturation, high-brightness palette
+            def doro_color_func(word, font_size, position, orientation, random_state=None, **kwargs):
+                colors = ["#FFB6C1", "#F8C8DC", "#FADADD", "#D8BFD8", "#FFC0CB"]
+                return np.random.choice(colors)
+            
+            # Generate word cloud with transparent background and higher resolution
+            wc = WordCloud(
+                width=2000,
+                height=1000,
+                scale=2,
+                background_color=None,
+                mode="RGBA",
+                font_path=FONT_PATH,
+                color_func=doro_color_func,
+                relative_scaling=0.5,
+                min_font_size=15
+            ).generate_from_frequencies(word_freq)
+            
+            # Convert to image
+            fig, ax = plt.subplots(figsize=(12, 6))
+            ax.imshow(wc, interpolation='bilinear')
+            ax.axis('off')
+            fig.patch.set_facecolor('#F5F5F5')
+            plt.tight_layout(pad=0)
+            
+            # Save to BytesIO
+            buf = BytesIO()
+            plt.savefig(buf, format='png', bbox_inches='tight', facecolor='#F5F5F5', dpi=150)
+            buf.seek(0)
+            plt.close()
+            
+            return buf
+            
+        except Exception as e:
+            # Fallback: create a simple error placeholder
+            st.error(f"❌ Word cloud generation failed: {str(e)}")
+            st.info("💡 The word cloud represents contemporary youth vocabulary like '躺平', '发癫', '老己', '放过自己'")
+            
+            # Return a simple placeholder image
+            fig, ax = plt.subplots(figsize=(12, 6))
+            ax.text(0.5, 0.5, '词云生成中...\nWord Cloud Loading...', 
+                   ha='center', va='center', fontsize=20, color='#FFB6C1')
+            ax.set_xlim(0, 1)
+            ax.set_ylim(0, 1)
+            ax.axis('off')
+            fig.patch.set_facecolor('#F5F5F5')
+            
+            buf = BytesIO()
+            plt.savefig(buf, format='png', bbox_inches='tight', facecolor='#F5F5F5', dpi=150)
+            buf.seek(0)
+            plt.close()
+            
+            return buf
 
     # Display Word Cloud
     st.markdown("### 当代年轻人的精神图谱")
