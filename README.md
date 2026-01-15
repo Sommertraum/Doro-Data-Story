@@ -17,7 +17,7 @@
 
 ## 📖 Project Overview
 
-**"你好，老己"** (Hello, Old Self) is an interactive data storytelling application that explores the psychological and socioeconomic landscape of contemporary Chinese youth through the metaphor of "Pink Dog Doro" (粉色小狗多萝) — a symbol that embodies both soft healing and underlying sorrow.
+**"你好，老己"** (Hello, Old Self) is an interactive data storytelling application that explores the psychological and socioeconomic landscape of contemporary Chinese youth through the metaphor of "Pink Dog Doro" (粉色小狗桃乐丝) — a symbol that embodies both soft healing and underlying sorrow.
 
 This project combines rigorous data visualization with empathetic narrative design to illuminate the structural challenges facing China's Generation Z, particularly focusing on employment pressures and class mobility constraints.
 
